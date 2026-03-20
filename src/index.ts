@@ -5,6 +5,7 @@
 import type { Env } from "./env";
 import { PHOTO_CODE_RE, UPLOAD_PATH } from "./env";
 import { handlePhotoGet } from "./photo";
+import { enforceRateLimit } from "./rate-limit";
 import { handleUpload, uploadPageResponse } from "./upload";
 
 export type { Env } from "./env";
@@ -13,6 +14,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    const limited = await enforceRateLimit(request, env, path);
+    if (limited) return limited;
 
     if (path === "/robots.txt") {
       return new Response("User-agent: *\nDisallow: /\n", {

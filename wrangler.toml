@@ -14,5 +14,22 @@ fallthrough = true
 binding = "PHOTOS"
 bucket_name = "uk-passport-photo-code-host"
 
+# Per-client limits (per Cloudflare PoP). Adjust namespace_id if it collides with another Worker on your account.
+# @see https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+# Upload POST budget (must match UPLOAD_POSTS_PER_WINDOW in tests/e2e.mjs)
+[[ratelimits]]
+name = "UPLOAD_RATE_LIMIT"
+namespace_id = "775501"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[[ratelimits]]
+name = "PUBLIC_RATE_LIMIT"
+namespace_id = "775502"
+[ratelimits.simple]
+limit = 300
+period = 60
+
 # Optional: set UPLOAD_SECRET and HMPO_PUBLIC_KEY_PEM via:
 #   npx wrangler secret put UPLOAD_SECRET

@@ -106,6 +106,7 @@ For local dev, copy [`.dev.vars.example`](.dev.vars.example) → `.dev.vars` (ne
 |---------|-----|
 | `wrangler r2 bucket create` → error 10042 | Finish R2 onboarding in the dashboard (billing must be set up first). |
 | Upload returns 401 | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer` header. |
+| **429** / “Too Many Requests” | Rate limit hit; wait for `Retry-After` seconds or increase `[[ratelimits]]` limits in [`wrangler.toml`](wrangler.toml). |
 | Browser returns 401 on `/{code}` | Normal — only HMPO sends the signed request. |
 | Photo fails after ~30 days | The R2 lifecycle rule deleted it. Re-upload and issue a new code. |
 | Upgrading from an older clone named `passport-photos` | Your Worker/R2 may still use the old names. Either set `name` and `bucket_name` in [`wrangler.toml`](wrangler.toml) to match what you already have in Cloudflare, or create the new bucket and redeploy. |

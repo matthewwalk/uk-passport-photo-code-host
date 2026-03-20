@@ -13,6 +13,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const UPLOAD_SECRET = "e2e-test-secret";
 const PORT = 8787;
 const BASE = `http://localhost:${PORT}`;
+/** Must match `[[ratelimits]]` UPLOAD_RATE_LIMIT in wrangler.toml */
+const UPLOAD_POSTS_PER_WINDOW = 30;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -166,6 +168,41 @@ try {
     throw new Error(`Expected 401 for wrong sub, got ${badSubRes.status}`);
   }
   console.log("   ✓ 401 (correct)\n");
+
+  console.log(
+    `9. POST /__upload rate limit (${String(UPLOAD_POSTS_PER_WINDOW)}/min; 1 used by step 4)…`,
+  );
+  const junkPosts = UPLOAD_POSTS_PER_WINDOW - 1;
+  for (let i = 0; i < junkPosts; i++) {
+    const r = await fetch(`${BASE}/__upload`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: "x",
+    });
+    if (r.status === 429) {
+      throw new Error(
+        `Unexpected 429 on junk POST ${String(i + 1)}/${String(junkPosts)} (limit triggered too early)`,
+      );
+    }
+  }
+  const limited = await fetch(`${BASE}/__upload`, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: "x",
+  });
+  if (limited.status !== 429) {
+    throw new Error(
+      `Expected 429 after ${String(UPLOAD_POSTS_PER_WINDOW)} POSTs to /__upload, got ${String(limited.status)}. ` +
+        "Rate limits may be unsupported in your wrangler dev build; try upgrading wrangler or test against a deployed Worker.",
+    );
+  }
+  const retryAfter = limited.headers.get("Retry-After");
+  if (retryAfter !== "60") {
+    throw new Error(
+      `Expected Retry-After: 60 on 429, got ${retryAfter === null ? "(missing)" : JSON.stringify(retryAfter)}`,
+    );
+  }
+  console.log("   ✓ 429 + Retry-After: 60\n");
 
   console.log("═══ All tests passed ═══");
 } catch (err) {

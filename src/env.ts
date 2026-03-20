@@ -1,10 +1,21 @@
 /** Shared types and constants for the UK passport photo code host worker. */
 
+/**
+ * Cloudflare Rate Limiting binding.
+ *
+ * @see https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+ */
+export interface RateLimitBinding {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
 export interface Env {
   PHOTOS: R2Bucket;
   UPLOAD_SECRET: string;
   HMPO_PUBLIC_KEY_PEM?: string;
   HMPO_PUBLIC_KEY_URL?: string;
+  UPLOAD_RATE_LIMIT: RateLimitBinding;
+  PUBLIC_RATE_LIMIT: RateLimitBinding;
 }
 
 export const DEFAULT_HMPO_KEY_URL =
