@@ -54,6 +54,14 @@ Create a bucket whose name matches `bucket_name` in [`wrangler.toml`](wrangler.t
 npx wrangler r2 bucket create passport-photos
 ```
 
+**Retention:** delete uploads under `photos/` after **30 days** (R2 lifecycle). Run once per bucket after it exists (use your `bucket_name` from `wrangler.toml` if not `passport-photos`):
+
+```bash
+npx wrangler r2 bucket lifecycle add passport-photos expire-photos photos/ --expire-days 30
+```
+
+See [R2 object lifecycles](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) for behaviour and timing.
+
 ### 4. Deploy and upload secret
 
 ```bash
@@ -113,6 +121,7 @@ Local-only: copy [`.dev.vars.example`](.dev.vars.example) to `.dev.vars` (never 
 
 ## Operations
 
+- **JPEG retention:** R2 lifecycle deletes uploads under `photos/` after **30 days** once you add the rule (step 3 above).
 - **Logs:** Cloudflare **Workers** / Logpush—do **not** log full `Authorization` values.
 - **Watch:** Worker **5xx**, R2 errors, **p95** latency on `GET /{code}`.
 - **Keys:** If HMPO rotates the public key, update `HMPO_PUBLIC_KEY_PEM` or the URL, then redeploy if needed.
@@ -134,6 +143,7 @@ Local-only: copy [`.dev.vars.example`](.dev.vars.example) to `.dev.vars` (never 
 | R2 **checkout** fails or won’t complete | Add a **billing method** under **Manage account → Billing** first, then try **R2** again. |
 | Upload **401** | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer`. |
 | Passport flow can’t load photo | Exact URL you issued; Worker custom domain; **Workers** logs. |
+| HMPO / customer sees a failure after ~30 days | Object may have been **deleted by R2 lifecycle**; issue a **new** photo code (re-upload). |
 | Browser **401** on `/{code}` | **Normal**—only HMPO sends the signed request. |
 
 Platform/billing issues: **Cloudflare support**.
