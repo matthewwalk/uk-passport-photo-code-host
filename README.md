@@ -25,7 +25,7 @@ Self-host **UK digital passport photo codes** (the short URL you give customers 
 ### 2. Clone and install
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/matthewwalk/uk-passport-photo-code-host.git
 cd uk-passport-photo-code-host
 npm install
 npx wrangler login
