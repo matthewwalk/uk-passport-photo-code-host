@@ -19,13 +19,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let server;
 
 try {
-  // ── 1. Generate RSA key pair ──────────────────────────────────────────
   console.log("1. Generating RSA key pair…");
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const pem = await exportSPKI(publicKey);
   console.log("   ✓ Key pair generated\n");
 
-  // ── 2. Write .dev.vars ────────────────────────────────────────────────
   console.log("2. Writing .dev.vars…");
   const pemOneLine = pem.replace(/\n/g, "\\n");
   writeFileSync(
@@ -34,19 +32,10 @@ try {
   );
   console.log("   ✓ .dev.vars written\n");
 
-  // ── 3. Start wrangler dev ─────────────────────────────────────────────
   console.log("3. Starting local dev server…");
   server = spawn("npx", ["wrangler", "dev", "--port", String(PORT)], {
     cwd: ROOT,
     stdio: ["ignore", "pipe", "pipe"],
-  });
-
-  let serverLog = "";
-  server.stdout.on("data", (d) => {
-    serverLog += d.toString();
-  });
-  server.stderr.on("data", (d) => {
-    serverLog += d.toString();
   });
 
   await new Promise((ok, fail) => {
@@ -54,19 +43,22 @@ try {
       () => fail(new Error("Server start timeout (30 s)")),
       30_000,
     );
-    function check(chunk) {
+    function onChunk(chunk) {
       if (/ready on|localhost/i.test(chunk.toString())) {
         clearTimeout(timeout);
+        server.stdout.off("data", onChunk);
+        server.stderr.off("data", onChunk);
+        server.stdout.resume();
+        server.stderr.resume();
         ok();
       }
     }
-    server.stdout.on("data", check);
-    server.stderr.on("data", check);
+    server.stdout.on("data", onChunk);
+    server.stderr.on("data", onChunk);
   });
   await sleep(1500);
   console.log("   ✓ Server ready\n");
 
-  // ── 4. Upload test photo ──────────────────────────────────────────────
   console.log("4. Uploading test photo…");
   const photoBytes = readFileSync(resolve(ROOT, "fixtures/passport-test.jpg"));
   console.log(`   File size: ${photoBytes.length} bytes`);
@@ -91,7 +83,6 @@ try {
   const { code, url: photoUrl } = await uploadRes.json();
   console.log(`   ✓ code=${code}  url=${photoUrl}\n`);
 
-  // ── 5. Unauthenticated GET → 401 ─────────────────────────────────────
   console.log("5. GET without token → expect 401…");
   const noAuth = await fetch(photoUrl);
   if (noAuth.status !== 401) {
@@ -99,7 +90,6 @@ try {
   }
   console.log("   ✓ 401 (correct)\n");
 
-  // ── 6. Authenticated GET with self-signed JWS ─────────────────────────
   console.log("6. GET with valid HMPO-style JWS…");
   const canonicalSub = `https://localhost/${code}`;
   const nowSec = Math.floor(Date.now() / 1000);
@@ -137,7 +127,6 @@ try {
   }
   console.log("   ✓ Photo retrieved and verified\n");
 
-  // ── 7. Expired token → 401 ───────────────────────────────────────────
   console.log("7. GET with expired JWS → expect 401…");
   const expPayload = JSON.stringify({
     iss: "HMPO",
@@ -157,7 +146,6 @@ try {
   }
   console.log("   ✓ 401 (correct)\n");
 
-  // ── 8. Wrong sub → 401 ───────────────────────────────────────────────
   console.log("8. GET with wrong sub claim → expect 401…");
   const badSubPayload = JSON.stringify({
     iss: "HMPO",
@@ -179,14 +167,16 @@ try {
   }
   console.log("   ✓ 401 (correct)\n");
 
-  // ── Done ──────────────────────────────────────────────────────────────
   console.log("═══ All tests passed ═══");
 } catch (err) {
   console.error(`\n✗ FAILED: ${err.message}`);
   process.exitCode = 1;
 } finally {
   if (server) {
-    server.kill("SIGTERM");
-    await sleep(500);
+    server.kill("SIGKILL");
+    server.stdout?.destroy();
+    server.stderr?.destroy();
   }
 }
+
+process.exit(process.exitCode ?? 0);
