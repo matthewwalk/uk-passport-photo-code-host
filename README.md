@@ -1,5 +1,7 @@
 # UK Passport Photo Code Hosting
 
+[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E11WC6ZH)
+
 A Cloudflare Worker that stores passport JPEGs in R2 and serves them only when His Majesty's Passport Office (HMPO) presents a valid signed token — as described in [GOV.UK: Photo code for digital passport photos](https://www.passport.service.gov.uk/help/photo-codes).
 
 ---
