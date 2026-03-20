@@ -1,4 +1,4 @@
-/** Shared types and constants for the passport-photos worker. */
+/** Shared types and constants for the UK passport photo code host worker. */
 
 export interface Env {
   PHOTOS: R2Bucket;

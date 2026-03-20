@@ -1,4 +1,4 @@
-name = "passport-photos"
+name = "uk-passport-photo-code-host"
 main = "src/index.ts"
 compatibility_date = "2024-12-30"
 
@@ -9,10 +9,10 @@ globs = ["**/*.html"]
 fallthrough = true
 
 # Enable R2 in the Cloudflare Dashboard first, then:
-#   npx wrangler r2 bucket create passport-photos
+#   npx wrangler r2 bucket create uk-passport-photo-code-host
 [[r2_buckets]]
 binding = "PHOTOS"
-bucket_name = "passport-photos"
+bucket_name = "uk-passport-photo-code-host"
 
 # Optional: set UPLOAD_SECRET and HMPO_PUBLIC_KEY_PEM via:
 #   npx wrangler secret put UPLOAD_SECRET

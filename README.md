@@ -1,8 +1,8 @@
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E11WC6ZH)
 
-# UK Passport Photo Code Hosting
+# uk-passport-photo-code-host
 
-A Cloudflare Worker that stores passport JPEGs in R2 and serves them only when His Majesty's Passport Office (HMPO) presents a valid signed token — as described in [GOV.UK: Photo code for digital passport photos](https://www.passport.service.gov.uk/help/photo-codes).
+Self-host **UK digital passport photo codes** (the short URL you give customers for the GOV.UK passport application). This Cloudflare Worker stores JPEGs in R2 and serves them only when His Majesty's Passport Office (HMPO) presents a valid signed token — see [GOV.UK: Photo code for digital passport photos](https://www.passport.service.gov.uk/help/photo-codes).
 
 ---
 
@@ -26,7 +26,7 @@ A Cloudflare Worker that stores passport JPEGs in R2 and serves them only when H
 
 ```bash
 git clone <YOUR_REPO_URL>
-cd passport-photos
+cd uk-passport-photo-code-host
 npm install
 npx wrangler login
 ```
@@ -36,13 +36,13 @@ npx wrangler login
 Open **R2** in the Cloudflare dashboard and complete its onboarding flow, then create the bucket:
 
 ```bash
-npx wrangler r2 bucket create passport-photos
+npx wrangler r2 bucket create uk-passport-photo-code-host
 ```
 
 Set a 30-day retention policy so old uploads are cleaned up automatically:
 
 ```bash
-npx wrangler r2 bucket lifecycle add passport-photos expire-photos photos/ --expire-days 30
+npx wrangler r2 bucket lifecycle add uk-passport-photo-code-host expire-photos photos/ --expire-days 30
 ```
 
 ### 4. Deploy and set the upload secret
@@ -108,6 +108,7 @@ For local dev, copy [`.dev.vars.example`](.dev.vars.example) → `.dev.vars` (ne
 | Upload returns 401 | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer` header. |
 | Browser returns 401 on `/{code}` | Normal — only HMPO sends the signed request. |
 | Photo fails after ~30 days | The R2 lifecycle rule deleted it. Re-upload and issue a new code. |
+| Upgrading from an older clone named `passport-photos` | Your Worker/R2 may still use the old names. Either set `name` and `bucket_name` in [`wrangler.toml`](wrangler.toml) to match what you already have in Cloudflare, or create the new bucket and redeploy. |
 
 For Cloudflare platform or billing issues, contact [Cloudflare support](https://dash.cloudflare.com/).
 
