@@ -4,7 +4,7 @@ JPEGs live in **Cloudflare R2**. A **Cloudflare Worker** serves each photo **onl
 
 This is **not** a SaaS product: **you** use **your** Cloudflare account, **your** domain, and **`wrangler`** on **your** machine. A developer can hand you this repository; ongoing hosting and billing are yours.
 
-**You need:** a Cloudflare account (often a card on file), a **short domain** that fits HMPO’s URL rules ([docs/DOMAIN_CONSTRAINTS.md](docs/DOMAIN_CONSTRAINTS.md)), **Node.js 20+**, and about an hour the first time.
+**You need:** a Cloudflare account with a **billing method on file** (R2 onboarding uses a checkout flow and **will fail** if billing isn’t set up first), a **short domain** that fits HMPO’s URL rules ([docs/DOMAIN_CONSTRAINTS.md](docs/DOMAIN_CONSTRAINTS.md)), **Node.js 20+**, and about an hour the first time.
 
 ---
 
@@ -39,7 +39,10 @@ npx wrangler login
 
 ### 3. Enable R2 and create the bucket
 
-In the dashboard: **R2** → finish onboarding. If you skip this, `wrangler r2 bucket create` fails with API **code 10042**. A payment method is often required even for light usage—see [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
+1. **Billing first:** Dashboard → **Manage account** → **Billing** → add a **default payment method**. R2 is enabled through a **checkout** step; without billing attached, that flow **errors on the checkout page** before R2 is active.
+2. **Then** open **R2** in the dashboard and complete onboarding / purchase. If R2 is never enabled, `wrangler r2 bucket create` fails with API **code 10042** (“Please enable R2 through the Cloudflare Dashboard”).
+
+See [R2 pricing](https://developers.cloudflare.com/r2/pricing/) for current charges and free allowances.
 
 Create a bucket whose name matches `bucket_name` in [`wrangler.toml`](wrangler.toml) (default `passport-photos`), or edit `wrangler.toml` first:
 
@@ -58,7 +61,7 @@ Use a long random string for `UPLOAD_SECRET`; store it in a password manager. Th
 
 ### 5. Custom domain on the Worker
 
-**Workers & Pages** → your worker (name from `wrangler.toml`) → **Settings → Triggers → Custom Domains** → add the hostname customers will see (e.g. `jg-p.ca`). Wait until SSL is active (**Full (strict)**).
+**Compute** -> **Workers & Pages** → your worker (name from `wrangler.toml`) → **Settings → Domains & Routes → Custom Domain** → add the hostname customers will see (e.g. `jg-p.ca`). Wait until SSL is active (**Full (strict)**).
 
 ---
 
@@ -123,7 +126,8 @@ Local-only: copy [`.dev.vars.example`](.dev.vars.example) to `.dev.vars` (never 
 
 | Symptom | What to check |
 |--------|----------------|
-| `wrangler r2 bucket create` → **10042** | Enable **R2** in the dashboard first. |
+| `wrangler r2 bucket create` → **10042** | Finish **R2** onboarding in the dashboard (after billing is set up—see step 3). |
+| R2 **checkout** fails or won’t complete | Add a **billing method** under **Manage account → Billing** first, then try **R2** again. |
 | Upload **401** | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer`. |
 | Passport flow can’t load photo | Exact URL you issued; Worker custom domain; **Workers** logs. |
 | Browser **401** on `/{code}` | **Normal**—only HMPO sends the signed request. |
