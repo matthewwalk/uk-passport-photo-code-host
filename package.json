@@ -6,6 +6,8 @@
   "engines": {
     "node": ">=20"
   },
+  "author": "Matthew Walker",
+  "license": "MIT",
   "description": "HMPO-style UK passport photo code hosting on Cloudflare Workers + R2",
   "scripts": {
     "dev": "wrangler dev",

@@ -1,4 +1,4 @@
-[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E11WC6ZH)
+[Ko-fi](https://ko-fi.com/E1E11WC6ZH)
 
 # uk-passport-photo-code-host
 
@@ -65,6 +65,8 @@ In the Cloudflare dashboard: **Workers & Pages** → your worker → **Settings 
 1. Export a JPEG between 50 KB and 10 MB (~3 MB is ideal).
 2. Open `https://YOUR_DOMAIN/__upload` in a browser, enter the upload secret, choose the file, and copy the URL shown.
 
+![upload](./fixtures/upload.png)
+
 Or use the CLI:
 
 ```bash
@@ -73,7 +75,7 @@ curl -sS -X POST "https://YOUR_DOMAIN/__upload" \
   -F "photo=@/path/to/photo.jpg;type=image/jpeg"
 ```
 
-3. Give the customer the URL from the response.
+1. Give the customer the URL from the response.
 
 ---
 
@@ -90,26 +92,30 @@ Open the URL Wrangler prints (usually `http://localhost:8787/__upload`). `GET /{
 
 ## Configuration
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `UPLOAD_SECRET` | Yes | Bearer token for uploads. Set via `wrangler secret put`. |
-| `HMPO_PUBLIC_KEY_URL` | No | Override the default HMPO public key URL. |
-| `HMPO_PUBLIC_KEY_PEM` | No | Inline PEM string; skips the key fetch entirely. |
 
-For local dev, copy [`.dev.vars.example`](.dev.vars.example) → `.dev.vars` (never commit `.dev.vars`).
+| Variable              | Required | Description                                              |
+| --------------------- | -------- | -------------------------------------------------------- |
+| `UPLOAD_SECRET`       | Yes      | Bearer token for uploads. Set via `wrangler secret put`. |
+| `HMPO_PUBLIC_KEY_URL` | No       | Override the default HMPO public key URL.                |
+| `HMPO_PUBLIC_KEY_PEM` | No       | Inline PEM string; skips the key fetch entirely.         |
+
+
+For local dev, copy `[.dev.vars.example](.dev.vars.example)` → `.dev.vars` (never commit `.dev.vars`).
 
 ---
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| `wrangler r2 bucket create` → error 10042 | Finish R2 onboarding in the dashboard (billing must be set up first). |
-| Upload returns 401 | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer` header. |
-| **429** / “Too Many Requests” | Rate limit hit; wait for `Retry-After` seconds or increase `[[ratelimits]]` limits in [`wrangler.toml`](wrangler.toml). |
-| Browser returns 401 on `/{code}` | Normal — only HMPO sends the signed request. |
-| Photo fails after ~30 days | The R2 lifecycle rule deleted it. Re-upload and issue a new code. |
-| Upgrading from an older clone named `passport-photos` | Your Worker/R2 may still use the old names. Either set `name` and `bucket_name` in [`wrangler.toml`](wrangler.toml) to match what you already have in Cloudflare, or create the new bucket and redeploy. |
+
+| Symptom                                               | Fix                                                                                                                                                                                                      |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler r2 bucket create` → error 10042             | Finish R2 onboarding in the dashboard (billing must be set up first).                                                                                                                                    |
+| Upload returns 401                                    | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer` header.                                                                                                                                         |
+| **429** / “Too Many Requests”                         | Rate limit hit; wait for `Retry-After` seconds or increase `[[ratelimits]]` limits in `[wrangler.toml](wrangler.toml)`.                                                                                  |
+| Browser returns 401 on `/{code}`                      | Normal — only HMPO sends the signed request.                                                                                                                                                             |
+| Photo fails after ~30 days                            | The R2 lifecycle rule deleted it. Re-upload and issue a new code.                                                                                                                                        |
+| Upgrading from an older clone named `passport-photos` | Your Worker/R2 may still use the old names. Either set `name` and `bucket_name` in `[wrangler.toml](wrangler.toml)` to match what you already have in Cloudflare, or create the new bucket and redeploy. |
+
 
 For Cloudflare platform or billing issues, contact [Cloudflare support](https://dash.cloudflare.com/).
 
