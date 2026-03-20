@@ -1,4 +1,7 @@
-.PHONY: lint typecheck check
+.PHONY: lint typecheck check verify-prereqs
+
+verify-prereqs:
+	bash scripts/verify-prereqs.sh
 
 lint:
 	npm run lint
