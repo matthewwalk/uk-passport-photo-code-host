@@ -1,4 +1,4 @@
-.PHONY: lint typecheck check verify-prereqs
+.PHONY: lint typecheck check verify-prereqs test-e2e
 
 verify-prereqs:
 	bash scripts/verify-prereqs.sh
@@ -9,5 +9,8 @@ lint:
 typecheck:
 	npm run typecheck
 
-check: lint typecheck
+test-e2e:
+	npm run test:e2e
+
+check: lint typecheck test-e2e
 	npx wrangler deploy --dry-run
