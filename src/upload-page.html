@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Passport photo upload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #12161c;
+      --surface: #1a2029;
+      --text: #e8eaed;
+      --muted: #8b939e;
+      --accent: #c45c3e;
+      --accent-dim: #9a4630;
+      --ok: #3d9a6a;
+      --err: #e85d5d;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: radial-gradient(1200px 800px at 10% -10%, #1e2633 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+    }
+    main {
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.5rem, 4vw, 1.85rem);
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    .lede {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 1.75rem;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.25rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    input[type="password"], input[type="file"] {
+      width: 100%;
+      margin-bottom: 1.1rem;
+    }
+    input[type="password"] {
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    input[type="password"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    input[type="file"] {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+    .row input { width: auto; margin: 0; }
+    .row label { margin: 0; text-transform: none; font-weight: 500; font-size: 0.9rem; color: var(--text); }
+    button[type="submit"] {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      background: linear-gradient(165deg, var(--accent) 0%, var(--accent-dim) 100%);
+      color: #fff;
+      margin-top: 0.25rem;
+    }
+    button[type="submit"]:hover { filter: brightness(1.06); }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+    #msg {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      min-height: 1.4em;
+    }
+    #msg.err { color: var(--err); }
+    #msg.ok { color: var(--ok); }
+    .result {
+      margin-top: 1rem;
+      display: none;
+    }
+    .result.visible { display: block; }
+    .result label { margin-top: 0.5rem; }
+    .copy-row { display: flex; gap: 0.5rem; margin-top: 0.35rem; }
+    .copy-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    button.copy {
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button.copy:hover { background: rgba(255,255,255,0.06); }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    code { font-size: 0.88em; background: rgba(0,0,0,0.25); padding: 0.1em 0.35em; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Passport photo code</h1>
+    <p class="lede">Upload a JPEG (50KB–10MB). You’ll get the short URL to give your customer.</p>
+    <div class="card">
+      <form id="f">
+        <label for="secret">Upload secret</label>
+        <input type="password" id="secret" name="secret" autocomplete="current-password" required />
+        <div class="row">
+          <input type="checkbox" id="remember" />
+          <label for="remember">Remember secret on this device (session only)</label>
+        </div>
+        <label for="photo">JPEG file</label>
+        <input type="file" id="photo" name="photo" accept="image/jpeg,.jpg,.jpeg" required />
+        <button type="submit" id="go">Upload</button>
+      </form>
+      <p id="msg" role="status"></p>
+      <div class="result" id="result">
+        <label>Photo code URL</label>
+        <div class="copy-row">
+          <input type="text" id="urlout" readonly />
+          <button type="button" class="copy" id="copy">Copy</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <code>GET /{code}</code> returns 401 without HMPO auth — that is expected. Only the passport service retrieves the image.
+    </footer>
+  </main>
+  <script>
+(function () {
+  var SK = "passport-photos-upload-secret";
+  var form = document.getElementById("f");
+  var secretEl = document.getElementById("secret");
+  var rememberEl = document.getElementById("remember");
+  var photoEl = document.getElementById("photo");
+  var goBtn = document.getElementById("go");
+  var msg = document.getElementById("msg");
+  var result = document.getElementById("result");
+  var urlOut = document.getElementById("urlout");
+  var copyBtn = document.getElementById("copy");
+
+  try {
+    var saved = sessionStorage.getItem(SK);
+    if (saved) { secretEl.value = saved; rememberEl.checked = true; }
+  } catch (e) {}
+
+  function setMsg(text, cls) {
+    msg.textContent = text || "";
+    msg.className = cls || "";
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    setMsg("");
+    result.classList.remove("visible");
+    var secret = secretEl.value.trim();
+    var file = photoEl.files && photoEl.files[0];
+    if (!secret) { setMsg("Enter your upload secret.", "err"); return; }
+    if (!file) { setMsg("Choose a JPEG file.", "err"); return; }
+    try {
+      if (rememberEl.checked) sessionStorage.setItem(SK, secret);
+      else sessionStorage.removeItem(SK);
+    } catch (err) {}
+
+    var fd = new FormData();
+    fd.append("photo", file);
+    goBtn.disabled = true;
+    try {
+      var path = window.location.pathname || "/__upload";
+      var res = await fetch(path, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + secret },
+        body: fd
+      });
+      var raw = await res.text();
+      if (!res.ok) {
+        setMsg(res.status === 401 ? "Unauthorized — check your upload secret." : (raw || "Upload failed (" + res.status + ")"), "err");
+        return;
+      }
+      var data;
+      try { data = JSON.parse(raw); } catch (x) {
+        setMsg("Unexpected response from server.", "err");
+        return;
+      }
+      if (!data.url) { setMsg("Missing URL in response.", "err"); return; }
+      setMsg("Saved. Give this URL to your customer.", "ok");
+      urlOut.value = data.url;
+      result.classList.add("visible");
+    } catch (err) {
+      setMsg("Network error — try again.", "err");
+    } finally {
+      goBtn.disabled = false;
+    }
+  });
+
+  copyBtn.addEventListener("click", function () {
+    urlOut.select();
+    urlOut.setSelectionRange(0, 99999);
+    try { navigator.clipboard.writeText(urlOut.value); setMsg("Copied to clipboard.", "ok"); } catch (e) { setMsg("Select and copy manually.", "err"); }
+  });
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `wrangler dev` (never commit .dev.vars)
+UPLOAD_SECRET=change-me-to-a-long-random-string
+# Optional: paste full PEM including BEGIN/END lines (multiline in dashboard; wrangler may need JSON escaping)
+# HMPO_PUBLIC_KEY_PEM=
+# HMPO_PUBLIC_KEY_URL=https://www.passport.service.gov.uk/photo/public/keys/photo-code-auth-key.pub
