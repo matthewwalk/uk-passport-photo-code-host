@@ -28,4 +28,8 @@ export const PHOTO_CODE_RE = /^[A-Za-z0-9]{6,8}$/;
 export const MIN_JPEG_BYTES = 50 * 1024;
 export const MAX_JPEG_BYTES = 10 * 1024 * 1024;
 
+/** GOV.UK digital passport photo minimums (width × height pixels). */
+export const MIN_JPEG_WIDTH = 600;
+export const MIN_JPEG_HEIGHT = 750;
+
 export const PHOTOS_PREFIX = "photos/";

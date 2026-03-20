@@ -62,7 +62,7 @@ In the Cloudflare dashboard: **Workers & Pages** → your worker → **Settings 
 
 ## Uploading photos
 
-1. Export a JPEG between 50 KB and 10 MB (~3 MB is ideal).
+1. Export a JPEG between 50 KB and 10 MB (~3 MB is ideal), at least **600×750 pixels** ([GOV.UK digital photo rules](https://www.gov.uk/photos-for-passports)).
 2. Open `https://YOUR_DOMAIN/__upload` in a browser, enter the upload secret, choose the file, and copy the URL shown.
 
 ![upload](./fixtures/upload.png)
@@ -111,6 +111,7 @@ For local dev, copy `[.dev.vars.example](.dev.vars.example)` → `.dev.vars` (ne
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `wrangler r2 bucket create` → error 10042             | Finish R2 onboarding in the dashboard (billing must be set up first).                                                                                                                                    |
 | Upload returns 401                                    | Wrong `UPLOAD_SECRET` or missing `Authorization: Bearer` header.                                                                                                                                         |
+| Upload returns 400 (dimensions)                       | JPEG must be at least 600×750 pixels per GOV.UK; resize or re-export from your camera/booth.                                                                                                                |
 | **429** / “Too Many Requests”                         | Rate limit hit; wait for `Retry-After` seconds or increase `[[ratelimits]]` limits in `[wrangler.toml](wrangler.toml)`.                                                                                  |
 | Browser returns 401 on `/{code}`                      | Normal — only HMPO sends the signed request.                                                                                                                                                             |
 | Photo fails after ~30 days                            | The R2 lifecycle rule deleted it. Re-upload and issue a new code.                                                                                                                                        |
