@@ -1,7 +1,14 @@
 /** JPEG upload handling: validation, storage, and the browser upload UI. */
 import type { Env } from "./env";
-import { MAX_JPEG_BYTES, MIN_JPEG_BYTES, PHOTOS_PREFIX } from "./env";
+import {
+  MAX_JPEG_BYTES,
+  MIN_JPEG_BYTES,
+  MIN_JPEG_HEIGHT,
+  MIN_JPEG_WIDTH,
+  PHOTOS_PREFIX,
+} from "./env";
 import { verifyUploadSecret } from "./auth";
+import { readJpegDimensions } from "./jpeg-dimensions";
 import { UPLOAD_PAGE_HTML } from "./upload-page";
 
 /** Returns true if the buffer starts with the JPEG SOI marker (FF D8 FF). */
@@ -108,6 +115,17 @@ export async function handleUpload(
   }
   if (!isJpegMagic(buf)) {
     return new Response("Body is not a JPEG", { status: 400 });
+  }
+
+  const dims = readJpegDimensions(buf);
+  if (dims === null) {
+    return new Response("Could not read JPEG dimensions", { status: 400 });
+  }
+  if (dims.width < MIN_JPEG_WIDTH || dims.height < MIN_JPEG_HEIGHT) {
+    return new Response(
+      `JPEG must be at least ${String(MIN_JPEG_WIDTH)}×${String(MIN_JPEG_HEIGHT)} pixels (GOV.UK digital photo rules); this file is ${String(dims.width)}×${String(dims.height)}`,
+      { status: 400 },
+    );
   }
 
   let code = randomPhotoCode();
