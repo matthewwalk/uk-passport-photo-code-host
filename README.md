@@ -1,4 +1,4 @@
-[Ko-fi](https://ko-fi.com/E1E11WC6ZH)
+[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mattwalk)
 
 # uk-passport-photo-code-host
 
